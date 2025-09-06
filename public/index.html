@@ -25,15 +25,19 @@
         <input id="date" type="text" name="date" placeholder="date (yyyy-mm-dd)" />
         <input type="submit" value="Submit" />
       </form>
-      <p>
-        <strong>GET user's exercise log: </strong>
-        <code>GET /api/users/:_id/logs?[from][&amp;to][&amp;limit]</code>
-      </p>
-      <p><strong>[ ]</strong> = optional</p>
-      <p><strong>from, to</strong> = dates (yyyy-mm-dd); <strong>limit</strong> = number</p>
+      <form action="/api/users/:_id/logs" id="log-form" method="get">
+        <h2>Get User Exercise Log</h2>
+        <p><code>GET /api/users/:_id/logs?[from][&amp;to][&amp;limit]</code></p>
+        <input id="log-uid" type="text" name=":_id" placeholder=":_id" />
+        <input id="from-date" type="text" name="from" placeholder="from (yyyy-mm-dd)" />
+        <input id="to-date" type="text" name="to" placeholder="to (yyyy-mm-dd)" />
+        <input id="limit" type="number" name="limit" placeholder="limit" />
+        <input type="submit" value="Get Log" />
+      </form>
     </div>
     <script>
       const exerciseForm = document.getElementById("exercise-form");
+      const logsForm = document.getElementById("log-form");
 
       exerciseForm.addEventListener("submit", () => {
         const userId = document.getElementById("uid").value;
@@ -41,6 +45,13 @@
 
         exerciseForm.submit();
       });
+
+      logsForm.addEventListener("submit", () => {
+        const userId = document.getElementById("log-uid").value;
+        logsForm.action = `/api/users/${userId}/logs`;
+
+        logsForm.submit();
+      })
     </script>
   </body>
 </html>
