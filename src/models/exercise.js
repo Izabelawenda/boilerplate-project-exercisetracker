@@ -15,23 +15,28 @@ exports.addExercise = async ({ userId, description, duration, date }) => {
 };
 
 exports.getExercises = async ({ userId, from, to, limit }) => {
-    let query = 'SELECT * FROM exercises WHERE userId = ?';
+    let baseQuery = 'FROM exercises WHERE userId = ?';
     const params = [userId];
 
     if (from) {
-        query += ' AND date >= ?';
+        baseQuery += ' AND date >= ?';
         params.push(from);
     }
     if (to) {
-        query += ' AND date <= ?';
+        baseQuery += ' AND date <= ?';
         params.push(to);
     }
 
-    query += ' ORDER BY date ASC';
-    if (limit) {
-        query += ' LIMIT ?';
-        params.push(parseInt(limit));
-    }
+    const countQuery = `SELECT COUNT(*) as count ${baseQuery}`;
+    const { count } = await db().get(countQuery, params);
 
-    return db().all(query, params);
+    let rowsQuery = `SELECT * ${baseQuery} ORDER BY date ASC`;
+    const rowsParams = [...params];
+    if (limit) {
+        rowsQuery += ' LIMIT ?';
+        rowsParams.push(parseInt(limit));
+    }
+    const rows = await db().all(rowsQuery, rowsParams);
+
+    return { count, rows };
 };

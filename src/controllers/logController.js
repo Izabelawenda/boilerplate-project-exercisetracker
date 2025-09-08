@@ -9,9 +9,9 @@ exports.getLogs = async (req, res) => {
         const user = await User.getUserById(_id);
         if (!user) return res.status(404).json({ error: 'User not found' });
 
-        const logs = await Exercise.getExercises({ userId: _id, from, to, limit });
+        const { count, rows } = await Exercise.getExercises({ userId: _id, from, to, limit });
 
-        const formattedLogs = logs.map(ex => ({
+        const formattedLogs = rows.map(ex => ({
             description: ex.description,
             duration: ex.duration,
             date: new Date(ex.date).toDateString()
@@ -20,7 +20,7 @@ exports.getLogs = async (req, res) => {
         res.json({
             _id: user.id,
             username: user.username,
-            count: formattedLogs.length,
+            count,
             log: formattedLogs
         });
     } catch (err) {

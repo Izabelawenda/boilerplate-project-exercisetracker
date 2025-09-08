@@ -6,14 +6,29 @@ exports.addExercise = async (req, res) => {
     const { description, duration, date } = req.body;
 
     if (!description) return res.status(400).json({ error: 'Description is required' });
-    if (!duration || isNaN(duration)) return res.status(400).json({ error: 'Duration must be a number' });
-    if (!date) return res.status(400).json({ error: 'Date is required' });
+    if (duration === undefined || duration === null || duration === '') {
+        return res.status(400).json({ error: 'Duration is required' });
+    }
 
-    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-    if (!dateRegex.test(date)) return res.status(400).json({ error: 'Date must be in YYYY-MM-DD format' });
+    const durationNum = Number(duration);
+    if (isNaN(durationNum) || durationNum <= 0) {
+        return res.status(400).json({ error: 'Duration must be a positive number' });
+    }
 
-    const exerciseDate = new Date(date);
-    if (isNaN(exerciseDate.getTime())) return res.status(400).json({ error: 'Invalid date' });
+    let exerciseDate;
+    if (!date || date.trim().length === 0) {
+        exerciseDate = new Date();
+    } else {
+        const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+        if (!dateRegex.test(date)) {
+            return res.status(400).json({ error: 'Date must be in YYYY-MM-DD format' });
+        }
+
+        exerciseDate = new Date(date);
+        if (isNaN(exerciseDate.getTime())) {
+            return res.status(400).json({ error: 'Invalid date' });
+        }
+    }
 
     const formattedDate = exerciseDate.toISOString().split('T')[0];
 

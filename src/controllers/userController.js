@@ -1,7 +1,8 @@
 const User = require('../models/user');
 
 exports.createUser = async (req, res) => {
-    const { username } = req.body;
+    let { username } = req.body;
+    username = username.trim();
     if (!username) return res.status(400).json({ error: 'Username is required' });
 
     try {
